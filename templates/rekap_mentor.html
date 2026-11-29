@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block judul %}Rekap Mentor{% endblock %}
+
+{% block peran %}<span class="who">Mentor · {{ mentor.nama_mentor }}</span>{% endblock %}
+
+{% block konten %}
+<p class="crumb"><a href="{{ url_for('beranda') }}">← Kembali ke halaman awal</a></p>
+<h1>Rekapitulasi Tim</h1>
+<p class="lead">Tampilan hanya-lihat untuk mentor. Hanya tim yang sudah dinilai yang ditampilkan.</p>
+
+<div class="stats">
+  <div class="stat"><b>{{ ringkasan.total }}</b><span>Tim dinilai</span></div>
+  <div class="stat kritis"><b>{{ ringkasan.KRITIS }}</b><span>KRITIS</span></div>
+  <div class="stat waspada"><b>{{ ringkasan.WASPADA }}</b><span>WASPADA</span></div>
+  <div class="stat sehat"><b>{{ ringkasan.SEHAT }}</b><span>SEHAT</span></div>
+</div>
+
+{% if ringkasan.total %}
+<div class="panel">
+  <div class="card">
+    <h2>Sebaran Status</h2>
+    <div class="sebaran" role="img"
+         aria-label="Sebaran status: {{ ringkasan.KRITIS }} kritis, {{ ringkasan.WASPADA }} waspada, {{ ringkasan.SEHAT }} sehat">
+      {% for nama in ['KRITIS', 'WASPADA', 'SEHAT'] %}
+        {% if ringkasan[nama] %}
+        <span class="potong {{ nama|lower }}"
+              style="width: {{ ringkasan[nama] / ringkasan.total * 100 }}%">{{ ringkasan[nama] }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <ul class="legenda">
+      {% for nama in ['KRITIS', 'WASPADA', 'SEHAT'] %}
+      <li><i class="{{ nama|lower }}"></i>{{ nama }} — {{ ringkasan[nama] }} tim</li>
+      {% endfor %}
+    </ul>
+    <p class="catatan">Tim berstatus KRITIS sebaiknya didampingi lebih dulu.</p>
+  </div>
+
+  <div class="card">
+    <h2>Skor Akhir per Tim{% if filter_aktif != 'Semua' %} ({{ filter_aktif }}){% endif %}</h2>
+    {% if baris %}
+    <svg class="grafik" viewBox="0 0 440 {{ 28 * baris|length + 26 }}" role="img"
+         aria-label="Grafik batang skor akhir tiap tim">
+      {% for b in baris %}
+      {% set y = 6 + loop.index0 * 28 %}
+      <text class="batang-label kiri" x="0" y="{{ y + 14 }}">{{ b.id_tim }}</text>
+      <rect class="jalur" x="44" y="{{ y + 3 }}" width="360" height="16" rx="8"></rect>
+      <rect class="batang {{ b.status_kelas }}" x="44" y="{{ y + 3 }}"
+            width="{{ b.skor_akhir * 3.6 }}" height="16" rx="8"></rect>
+      <text class="batang-nilai kanan" x="440" y="{{ y + 16 }}">{{ '%.1f'|format(b.skor_akhir) }}</text>
+      {% endfor %}
+    </svg>
+    <p class="aturan">Skala 0–100. Warna batang mengikuti status keseluruhan tim.</p>
+    {% else %}
+    <p class="kosong-kecil">Tidak ada tim pada filter ini.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row sela">
+  <span class="label-filter">Tampilkan:</span>
+  <div class="seg" role="group" aria-label="Filter status">
+    {% for pilihan in pilihan_filter %}
+    <a href="{{ url_for('rekap_mentor', status=pilihan) }}"
+       class="{% if pilihan == filter_aktif %}aktif{% endif %}"
+       {% if pilihan == filter_aktif %}aria-current="true"{% endif %}>{{ pilihan }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if not ringkasan.total %}
+  <div class="card kosong">Belum ada tim yang dinilai.</div>
+{% elif not baris %}
+  <div class="card kosong">Tidak ada tim dengan status {{ filter_aktif }}.</div>
+{% else %}
+<div class="tblwrap">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nama tim</th><th>Skor akhir</th><th>Status</th>
+          {% for m in baris[0].metrik %}<th>{{ m.nama }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for b in baris %}
+      <tr>
+        <td><b>{{ b.id_tim }}</b></td>
+        <td>{{ b.nama_tim }}</td>
+        <td><b>{{ '%.1f'|format(b.skor_akhir) }}</b></td>
+        <td><span class="badge {{ b.status_kelas }}">{{ b.status_teks }}</span></td>
+        {% for m in b.metrik %}
+        <td><span class="badge {{ m.status_kelas }}">{{ m.status_teks }}</span></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<p class="catatan">
+  {% if jumlah_belum %}{{ jumlah_belum }} tim belum dinilai dan tidak ditampilkan di rekap.
+  {% else %}Semua tim sudah dinilai.{% endif %}
+</p>
+
+<form method="post" action="{{ url_for('atur_ulang') }}" class="sela">
+  <button class="btn ghost" type="submit">Kembalikan data contoh</button>
+</form>
+{% endblock %}
