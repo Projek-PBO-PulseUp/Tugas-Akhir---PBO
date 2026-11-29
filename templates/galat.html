@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block judul %}Halaman tidak ditemukan{% endblock %}
+
+{% block konten %}
+<div class="card sempit tengah">
+  <p class="kode-galat">{{ kode }}</p>
+  <h1>Halaman tidak ditemukan</h1>
+  <p class="lead">{{ pesan }}</p>
+  <div class="row pusat">
+    <a class="btn" href="{{ url_for('beranda') }}">Kembali ke halaman awal</a>
+    <a class="btn ghost" href="{{ url_for('identifikasi_tim') }}">Masukkan ID tim lain</a>
+  </div>
+</div>
+{% endblock %}
