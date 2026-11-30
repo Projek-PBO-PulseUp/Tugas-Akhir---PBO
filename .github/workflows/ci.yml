@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  uji:
+    name: Jalankan seluruh uji
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang kebutuhan
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Uji class domain, adaptor, dan rute web
+        run: python jalankan_semua_uji.py
+
+      - name: Periksa lapisan domain bebas framework
+        run: |
+          if grep -nEi "print\(|input\(|flask" metrik.py tim_startup.py penilai.py mentor.py data_tim.py; then
+            echo "Lapisan domain tidak boleh memuat print(), input(), atau impor Flask."
+            exit 1
+          fi
+          echo "Lapisan domain bersih."
