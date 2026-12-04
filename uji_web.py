@@ -234,7 +234,7 @@ class UjiHalamanGalat(UjiWebDasar):
 
     def test_halaman_404_menyediakan_jalan_kembali(self):
         isi = self.teks(self.klien.get("/tim/T99/hasil"))
-        self.assertIn("Kembali ke halaman awal", isi)
+        self.assertIn("Kembali ke Menu Utama", isi)
 
 
 if __name__ == "__main__":

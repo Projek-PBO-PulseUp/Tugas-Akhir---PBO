@@ -1,85 +1,51 @@
 {% extends "base.html" %}
 {% block judul %}Hasil {{ tim.id_tim }}{% endblock %}
 
-{% block peran %}<span class="who">Tim Startup · {{ tim.nama_tim }}</span>{% endblock %}
-
 {% block langkah %}
 <nav class="stepper" aria-label="Langkah pengisian">
   <ol>
-    <li class="selesai"><span>1</span> Identifikasi tim</li>
+    <li class="selesai"><span>1</span> Identifikasi</li>
     <li class="selesai"><span>2</span> Input data</li>
-    <li class="aktif"><span>3</span> Hasil evaluasi</li>
+    <li class="aktif"><span>3</span> Hasil</li>
   </ol>
 </nav>
 {% endblock %}
 
 {% block konten %}
-<p class="crumb"><a href="{{ url_for('input_data', id_tim=tim.id_tim) }}">← Kembali ke input data</a></p>
 <h1>Hasil Evaluasi</h1>
-<p class="lead">Tim <b>{{ tim.id_tim }}</b> · {{ tim.nama_tim }}</p>
+<p class="lead">{{ tim.id_tim }} · {{ tim.nama_tim }}</p>
 
-<div class="panel">
-  <div class="card gauge-card">
-    <svg class="gauge" viewBox="0 0 140 140" role="img"
-         aria-label="Skor akhir {{ '%.1f'|format(hasil.skor_akhir) }} dari 100, status {{ hasil.status_teks }}">
-      <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
-      <circle class="gauge-nilai {{ hasil.status_kelas }}" cx="70" cy="70" r="56"
-              stroke-dasharray="{{ '%.2f'|format(hasil.skor_akhir / 100 * 351.86) }} 351.86"></circle>
-      <text class="gauge-angka" x="70" y="72">{{ '%.1f'|format(hasil.skor_akhir) }}</text>
-      <text class="gauge-sub" x="70" y="92">dari 100</text>
-    </svg>
-    <div class="gauge-teks">
-      <p class="hint">Status keseluruhan</p>
-      <span class="badge {{ hasil.status_kelas }}">{{ hasil.status_teks }}</span>
-      <p class="catatan">Status keseluruhan diambil dari status <b>terburuk</b> di antara
-         ketiga metrik, bukan dari rata-rata skor.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Perbandingan Skor Metrik</h2>
-    <svg class="grafik" viewBox="0 0 440 210" role="img"
-         aria-label="Grafik batang skor tiap metrik">
-      {% for garis in [0, 25, 50, 75, 100] %}
-      {% set y = 150 - garis * 1.4 %}
-      <line class="sumbu" x1="48" y1="{{ y }}" x2="430" y2="{{ y }}"></line>
-      <text class="tik" x="40" y="{{ y + 4 }}">{{ garis }}</text>
-      {% endfor %}
-      {% for m in rincian %}
-      {% set pusat = 110 + loop.index0 * 120 %}
-      {% set tinggi = m.skor * 1.4 %}
-      <rect class="batang {{ m.status_kelas }}" x="{{ pusat - 35 }}"
-            y="{{ 150 - tinggi }}" width="70" height="{{ tinggi if tinggi > 1 else 1 }}" rx="4"></rect>
-      <text class="batang-nilai" x="{{ pusat }}" y="{{ 150 - tinggi - 7 }}">{{ '%.1f'|format(m.skor) }}</text>
-      <text class="batang-label" x="{{ pusat }}" y="172">{{ m.nama }}</text>
-      <text class="batang-status {{ m.status_kelas }}" x="{{ pusat }}" y="190">{{ m.status_teks }}</text>
-      {% endfor %}
-    </svg>
-  </div>
+<div class="card skor">
+  <svg class="gauge" viewBox="0 0 140 140" role="img"
+       aria-label="Skor akhir {{ '%.1f'|format(hasil.skor_akhir) }} dari 100, status {{ hasil.status_teks }}">
+    <circle class="gauge-track" cx="70" cy="70" r="56"></circle>
+    <circle class="gauge-nilai {{ hasil.status_kelas }}" cx="70" cy="70" r="56"
+            stroke-dasharray="{{ '%.2f'|format(hasil.skor_akhir / 100 * 351.86) }} 351.86"></circle>
+    <text class="gauge-angka" x="70" y="74">{{ '%.1f'|format(hasil.skor_akhir) }}</text>
+    <text class="gauge-sub" x="70" y="94">dari 100</text>
+  </svg>
+  <span class="badge besar {{ hasil.status_kelas }}">{{ hasil.status_teks }}</span>
 </div>
 
 <div class="grid3">
   {% for m in rincian %}
   <div class="card mcard {{ m.status_kelas }}">
-    <h3>{{ m.nama }} <span class="badge {{ m.status_kelas }}">{{ m.status_teks }}</span></h3>
+    <h3>{{ m.nama }}</h3>
     <p class="nilai-utama">{{ m.nilai_utama }}</p>
-    <p class="ket">{{ m.keterangan }}</p>
     <div class="bar-track"><div class="bar-fill {{ m.status_kelas }}" style="width: {{ m.skor }}%"></div></div>
-    <p class="ket">Skor metrik: <b>{{ '%.1f'|format(m.skor) }}</b></p>
-    <p class="aturan">{{ m.aturan }}</p>
+    <span class="badge {{ m.status_kelas }}">{{ m.status_teks }}</span>
   </div>
   {% endfor %}
 </div>
 
-<div class="card">
+<div class="card lebar">
   <h2>Rekomendasi</h2>
   <ul class="reko">
     {% for r in hasil.rekomendasi %}<li>{{ r }}</li>{% endfor %}
   </ul>
 </div>
 
-<div class="row">
+<div class="aksi">
   <a class="btn" href="{{ url_for('input_data', id_tim=tim.id_tim) }}">Isi ulang data</a>
-  <a class="btn ghost" href="{{ url_for('beranda') }}">Selesai</a>
 </div>
 {% endblock %}
