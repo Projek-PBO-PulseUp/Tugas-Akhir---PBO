@@ -1,38 +1,33 @@
 {% extends "base.html" %}
 {% block judul %}Input Data {{ tim.id_tim }}{% endblock %}
 
-{% block peran %}<span class="who">Tim Startup · {{ tim.nama_tim }}</span>{% endblock %}
-
 {% block langkah %}
 <nav class="stepper" aria-label="Langkah pengisian">
   <ol>
-    <li class="selesai"><span>1</span> Identifikasi tim</li>
+    <li class="selesai"><span>1</span> Identifikasi</li>
     <li class="aktif"><span>2</span> Input data</li>
-    <li><span>3</span> Hasil evaluasi</li>
+    <li><span>3</span> Hasil</li>
   </ol>
 </nav>
 {% endblock %}
 
-{% macro isian(nama, label, contoh, hint) %}
+{% macro isian(nama, label, contoh) %}
 <div class="field {% if galat.get(nama) %}err{% endif %}">
   <label for="{{ nama }}">{{ label }}</label>
   <input type="text" id="{{ nama }}" name="{{ nama }}" value="{{ nilai[nama] }}"
          inputmode="decimal" autocomplete="off" placeholder="{{ contoh }}"
          {% if fokus == nama %}autofocus{% endif %}
          {% if galat.get(nama) %}aria-invalid="true" aria-describedby="m-{{ nama }}"{% endif %}>
-  <p class="hint">{{ hint }}</p>
   {% if galat.get(nama) %}<p class="msg" id="m-{{ nama }}">{{ galat[nama] }}</p>{% endif %}
 </div>
 {% endmacro %}
 
 {% block konten %}
-<p class="crumb"><a href="{{ url_for('identifikasi_tim') }}">← Ganti tim</a></p>
 <h1>Input Data Bulanan</h1>
-<p class="lead">Tim <b>{{ tim.id_tim }}</b> · {{ tim.nama_tim }}</p>
+<p class="lead">{{ tim.id_tim }} · {{ tim.nama_tim }}</p>
 
 {% if sudah_dinilai %}
-<div class="alert info">Tim ini sudah pernah dinilai. Data yang Anda kirim sekarang
-  akan <b>menggantikan</b> data dan hasil evaluasi sebelumnya.</div>
+<div class="alert info">Tim ini sudah dinilai. Data baru akan <b>menggantikan</b> hasil sebelumnya.</div>
 {% endif %}
 
 {% if galat %}
@@ -41,39 +36,33 @@
 </div>
 {% endif %}
 
-<div class="card">
+<div class="card lebar">
   <form method="post" novalidate>
     <fieldset>
-      <legend>Metrik Keuangan</legend>
+      <legend>Keuangan</legend>
       <div class="two">
-        {{ isian('saldo_kas', 'Saldo kas (Rp)', '5000000',
-                 'Tanpa titik atau koma pemisah ribuan.') }}
-        {{ isian('pengeluaran_bulanan', 'Pengeluaran bulanan (Rp)', '2000000',
-                 'Harus lebih dari 0 karena menjadi pembagi runway.') }}
+        {{ isian('saldo_kas', 'Saldo kas (Rp)', '5000000') }}
+        {{ isian('pengeluaran_bulanan', 'Pengeluaran bulanan (Rp)', '2000000') }}
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Metrik Produk</legend>
+      <legend>Produk</legend>
       <div class="two">
-        {{ isian('target_milestone', 'Target milestone', '10',
-                 'Bilangan bulat lebih dari 0.') }}
-        {{ isian('capaian_milestone', 'Capaian milestone', '8',
-                 'Bilangan bulat dan tidak boleh melebihi target.') }}
+        {{ isian('target_milestone', 'Target milestone', '10') }}
+        {{ isian('capaian_milestone', 'Capaian milestone', '8') }}
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Metrik Pengguna</legend>
+      <legend>Pengguna</legend>
       <div class="two">
-        {{ isian('jumlah_pengguna', 'Jumlah pengguna', '90',
-                 'Bilangan bulat, boleh bernilai 0.') }}
-        {{ isian('target_pengguna', 'Target pengguna', '100',
-                 'Bilangan bulat lebih dari 0.') }}
+        {{ isian('jumlah_pengguna', 'Jumlah pengguna', '90') }}
+        {{ isian('target_pengguna', 'Target pengguna', '100') }}
       </div>
     </fieldset>
 
-    <div class="row">
+    <div class="aksi">
       <button class="btn" type="submit">Hitung Evaluasi</button>
       <a class="btn ghost" href="{{ url_for('input_data', id_tim=tim.id_tim, contoh=1) }}">Isi contoh</a>
       {% if sudah_dinilai %}

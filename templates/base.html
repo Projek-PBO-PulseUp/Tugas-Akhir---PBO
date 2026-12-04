@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block judul %}{{ judul_aplikasi }}{% endblock %} · {{ judul_aplikasi }}</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%231f4e79'/><path d='M3 12h3l2.5-6 4 12 2.5-6h4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231f3a5f'/><path d='M3 12h3l2.5-6 4 12 2.5-6h4' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <header class="situs">
   <div class="bar">
-    <a class="brand" href="{{ url_for('beranda') }}">
+    <a class="brand" href="{{ url_for('beranda') }}" aria-label="PulseUP, menu utama">
       <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#1f4e79" stroke-width="2.4"
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
              stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
       </span>
-      <span>
-        <b>PulseUP</b>
-        <small>Pemantauan Kesehatan Startup</small>
-      </span>
+      <b>PulseUP</b>
     </a>
-    <span class="spacer"></span>
-    {% block peran %}{% endblock %}
+    <nav class="menu" aria-label="Menu utama">
+      <a href="{{ url_for('beranda') }}" class="{% if request.endpoint == 'beranda' %}aktif{% endif %}">Beranda</a>
+      <a href="{{ url_for('identifikasi_tim') }}" class="{% if request.endpoint in ('identifikasi_tim', 'input_data', 'hasil') %}aktif{% endif %}">Tim Startup</a>
+      <a href="{{ url_for('rekap_mentor') }}" class="{% if request.endpoint == 'rekap_mentor' %}aktif{% endif %}">Mentor</a>
+    </nav>
   </div>
 </header>
 
@@ -29,11 +29,13 @@
 
 <main>
   {% block konten %}{% endblock %}
+  {% block kembali %}
+  <div class="aksi kembali">
+    <a class="btn ghost" href="{{ url_for('beranda') }}">Kembali ke Menu Utama</a>
+  </div>
+  {% endblock %}
 </main>
 
-<footer>
-  PulseUP · Kelompok 2 · ISP132 Pemrograman Berorientasi Objek, Universitas Jambi.
-  Data disimpan sementara di memori selama aplikasi berjalan (tanpa database dan tanpa login).
-</footer>
+<footer>PulseUP · Kelompok 2 · ISP132 Pemrograman Berorientasi Objek · Universitas Jambi</footer>
 </body>
 </html>

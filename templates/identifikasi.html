@@ -1,22 +1,19 @@
 {% extends "base.html" %}
 {% block judul %}Identifikasi Tim{% endblock %}
 
-{% block peran %}<span class="who">Peran: Tim Startup</span>{% endblock %}
-
 {% block langkah %}
 <nav class="stepper" aria-label="Langkah pengisian">
   <ol>
-    <li class="aktif"><span>1</span> Identifikasi tim</li>
+    <li class="aktif"><span>1</span> Identifikasi</li>
     <li><span>2</span> Input data</li>
-    <li><span>3</span> Hasil evaluasi</li>
+    <li><span>3</span> Hasil</li>
   </ol>
 </nav>
 {% endblock %}
 
 {% block konten %}
-<p class="crumb"><a href="{{ url_for('beranda') }}">← Kembali ke halaman awal</a></p>
 <h1>Identifikasi Tim</h1>
-<p class="lead">Masukkan ID tim Anda untuk mulai mengisi data bulanan.</p>
+<p class="lead">Masukkan ID tim Anda untuk melanjutkan.</p>
 
 <div class="card sempit">
   {% if galat %}<div class="alert bad" role="alert">{{ galat }}</div>{% endif %}
@@ -25,12 +22,10 @@
       <label for="id_tim">ID tim</label>
       <input type="text" id="id_tim" name="id_tim" value="{{ id_diisi }}"
              autocomplete="off" autofocus placeholder="Contoh: T01">
-      <p class="hint">Huruf besar atau kecil tidak berpengaruh.
-         ID yang tersedia pada data contoh: {{ daftar_id|join(', ') }}.</p>
+      <p class="hint">Tersedia: {{ daftar_id|join(' · ') }}</p>
     </div>
-    <div class="row">
+    <div class="aksi">
       <button class="btn" type="submit">Lanjut</button>
-      <a class="btn ghost" href="{{ url_for('beranda') }}">Batal</a>
     </div>
   </form>
 </div>
